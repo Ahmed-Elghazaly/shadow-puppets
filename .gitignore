@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-artifact
+coverage
+test-results
+playwright-report
+public/models/*.task
+*.log
+.DS_Store

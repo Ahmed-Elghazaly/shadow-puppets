@@ -1,0 +1,472 @@
+@import '@fontsource-variable/fraunces';
+
+:root {
+  --ink: #fff3dc;
+  --ink-dim: #e8d2ae;
+  --gold: #f2b766;
+  --gold-strong: #ffcf86;
+  --night: #140a05;
+  --panel: rgba(24, 13, 6, 0.86);
+  --line: rgba(255, 214, 150, 0.22);
+  --radius: 14px;
+  --font: 'Fraunces Variable', ui-serif, Georgia, 'Times New Roman', serif;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--night);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+}
+
+#stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+button {
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--ink);
+  background: rgba(255, 236, 200, 0.08);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.55em 1.1em;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.1s;
+}
+
+button:hover {
+  background: rgba(255, 236, 200, 0.16);
+  border-color: rgba(255, 214, 150, 0.45);
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--gold-strong);
+  outline-offset: 2px;
+}
+
+button.primary {
+  background: linear-gradient(180deg, #f6c47a, #dc9440);
+  color: #2a1406;
+  border-color: transparent;
+  font-weight: 600;
+}
+
+button.primary:hover {
+  background: linear-gradient(180deg, #ffd395, #e7a052);
+}
+
+button[aria-pressed='true'].toggle-on,
+button.recording {
+  background: rgba(214, 64, 40, 0.85);
+  border-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ── Start screen ─────────────────────────────────────────────────────────── */
+
+.intro {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: radial-gradient(ellipse at center, rgba(20, 10, 5, 0.15), rgba(20, 10, 5, 0.55));
+}
+
+.intro-card {
+  max-width: 34rem;
+  text-align: center;
+  padding: 2rem 2rem 1.6rem;
+  border-radius: 22px;
+  background: rgba(22, 11, 5, 0.72);
+  border: 1px solid var(--line);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+}
+
+.eyebrow {
+  margin: 0;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  color: var(--gold);
+}
+
+h1 {
+  margin: 0.15em 0 0.1em;
+  font-size: clamp(3rem, 9vw, 5.2rem);
+  font-weight: 600;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 1;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--gold-strong);
+}
+
+.lede {
+  margin: 0.6rem auto 1.4rem;
+  max-width: 28rem;
+  color: var(--ink-dim);
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+}
+
+.note {
+  margin: 1.1rem 0 0;
+  font-size: 0.82rem;
+  color: rgba(232, 210, 174, 0.75);
+  line-height: 1.45;
+}
+
+.alert {
+  margin-top: 1rem;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  background: rgba(150, 40, 20, 0.35);
+  border: 1px solid rgba(255, 140, 110, 0.4);
+  text-align: left;
+  display: grid;
+  gap: 0.25rem;
+  line-height: 1.4;
+  font-size: 0.92rem;
+}
+
+.loading {
+  margin: 1rem 0 0;
+  color: var(--gold);
+}
+
+/* ── Captions, hints, bar ─────────────────────────────────────────────────── */
+
+.caption {
+  position: absolute;
+  left: 50%;
+  top: max(1.2rem, env(safe-area-inset-top));
+  transform: translateX(-50%);
+  width: min(40rem, calc(100% - 2rem));
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 1px 12px rgba(255, 238, 205, 0.9);
+  color: #2a1406;
+}
+
+.caption-title {
+  margin: 0;
+  font-size: clamp(1.4rem, 3.5vw, 2.1rem);
+  font-weight: 600;
+  font-style: italic;
+}
+
+.caption-text {
+  margin: 0.25rem 0 0;
+  font-size: clamp(0.92rem, 2vw, 1.05rem);
+}
+
+.hint {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%);
+  max-width: 24rem;
+  text-align: center;
+  padding: 1rem 1.2rem;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  line-height: 1.45;
+}
+
+.hint p {
+  margin: 0 0 0.7rem;
+}
+
+.bar {
+  position: absolute;
+  left: 50%;
+  bottom: max(0.9rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: calc(100% - 1rem);
+  padding: 0.45rem;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(6px);
+}
+
+.bar .group {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.bar .label {
+  min-width: 7.5rem;
+  text-align: center;
+  font-style: italic;
+  color: var(--gold-strong);
+}
+
+.bar button {
+  padding: 0.45em 0.95em;
+}
+
+.chip[aria-checked='true'] {
+  background: var(--gold);
+  color: #2a1406;
+  border-color: transparent;
+  font-weight: 600;
+}
+
+.panel {
+  position: absolute;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  backdrop-filter: blur(6px);
+}
+
+.more {
+  right: 1rem;
+  bottom: 5rem;
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem;
+  font-size: 0.95rem;
+}
+
+.more label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  cursor: pointer;
+}
+
+.diag {
+  left: 1rem;
+  top: 1rem;
+  padding: 0.6rem 0.8rem;
+  max-width: 24rem;
+  pointer-events: none;
+}
+
+.diag pre {
+  margin: 0;
+  font:
+    12px/1.45 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  white-space: pre-wrap;
+  color: var(--ink-dim);
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 5.2rem;
+  transform: translateX(-50%);
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+
+/* ── Dialogs ──────────────────────────────────────────────────────────────── */
+
+.dialog {
+  max-width: min(46rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  overflow: auto;
+  padding: 1.4rem 1.6rem;
+  border-radius: 20px;
+  background: #1c0f07;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6);
+}
+
+.dialog::backdrop {
+  background: rgba(10, 5, 2, 0.6);
+}
+
+.dialog h2 {
+  margin: 0 0 0.3rem;
+  font-size: 1.6rem;
+  color: var(--gold-strong);
+}
+
+.dialog-lede {
+  margin: 0 0 1rem;
+  color: var(--ink-dim);
+  line-height: 1.5;
+}
+
+.dialog form {
+  margin-top: 1rem;
+  text-align: right;
+}
+
+.guide-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
+  gap: 0.8rem;
+}
+
+.guide-list li {
+  display: grid;
+  grid-template-columns: 4.6rem 1fr;
+  gap: 0.7rem;
+  align-items: center;
+  padding: 0.7rem;
+  border-radius: 12px;
+  background: rgba(255, 236, 200, 0.06);
+  border: 1px solid rgba(255, 214, 150, 0.12);
+}
+
+.guide-list canvas {
+  width: 4.6rem;
+  height: 4.6rem;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 40%, #fbe2b0, #d79a55);
+}
+
+.guide-list strong {
+  display: block;
+  color: var(--gold-strong);
+  font-size: 1.05rem;
+}
+
+.guide-list span {
+  font-size: 0.88rem;
+  color: var(--ink-dim);
+  line-height: 1.4;
+}
+
+.tips {
+  margin: 0 0 1rem;
+  padding-left: 1.2rem;
+  line-height: 1.55;
+  color: var(--ink-dim);
+}
+
+.keys {
+  border-collapse: collapse;
+  width: 100%;
+  margin-bottom: 1rem;
+  font-size: 0.92rem;
+}
+
+.keys th,
+.keys td {
+  text-align: left;
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid rgba(255, 214, 150, 0.1);
+  font-weight: normal;
+}
+
+.keys th {
+  white-space: nowrap;
+  color: var(--gold);
+}
+
+kbd {
+  font:
+    0.85em ui-monospace,
+    Menlo,
+    monospace;
+  padding: 0.1em 0.4em;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: rgba(255, 236, 200, 0.07);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .intro-card {
+    padding: 1.5rem 1.1rem 1.2rem;
+  }
+  .bar {
+    border-radius: 20px;
+  }
+  .bar button {
+    font-size: 0.85rem;
+    padding: 0.4em 0.75em;
+  }
+  .bar .label {
+    min-width: 4.5rem;
+  }
+  .more {
+    right: 0.5rem;
+    left: 0.5rem;
+    bottom: 7.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* For screenshots: ?clean hides the controls. */
+#app.clean .bar,
+#app.clean .more {
+  display: none !important;
+}
