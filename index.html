@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Umbra, a shadow puppet theatre</title>
+    <meta
+      name="description"
+      content="Make classic hand shadows in front of your webcam and they come alive as a rabbit, a fox, a dog, a swan and a bird that move with your fingers. Runs entirely in your browser."
+    />
+    <meta name="theme-color" content="#140a05" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <script type="module" crossorigin src="./assets/index-CO9yDToS.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CWTfQweh.css">
+  </head>
+  <body>
+    <main id="app" data-mode="intro" data-camera="off" data-hands="0" data-puppets="">
+      <canvas id="stage" aria-label="The shadow screen" role="img"></canvas>
+
+      <section id="intro" class="intro" aria-labelledby="title">
+        <div class="intro-card">
+          <p class="eyebrow">A shadow puppet theatre</p>
+          <h1 id="title">Umbra</h1>
+          <p class="lede">
+            Make hand shadows in front of your camera and they come alive: a rabbit, a fox, a dog, a swan and a bird,
+            each moving with your fingers.
+          </p>
+          <div class="actions">
+            <button id="startCamera" class="primary" type="button">Make shadows with my hands</button>
+            <button id="startDemo" type="button">Watch the show</button>
+            <button id="startMouse" type="button">Play with the mouse</button>
+          </div>
+          <p id="cameraNote" class="note">
+            Video stays on your device. Hand tracking runs in this page, and the page cannot send anything anywhere.
+          </p>
+          <div id="cameraError" class="alert" role="alert" hidden>
+            <strong id="cameraErrorTitle"></strong>
+            <span id="cameraErrorBody"></span>
+          </div>
+          <p id="loading" class="loading" aria-live="polite" hidden></p>
+        </div>
+      </section>
+
+      <div id="caption" class="caption" aria-live="polite" hidden>
+        <p id="captionTitle" class="caption-title"></p>
+        <p id="captionText" class="caption-text"></p>
+      </div>
+
+      <div id="hint" class="hint" hidden>
+        <p>Raise a hand in front of the camera, about an arm's length away, in good light.</p>
+        <button id="hintGuide" type="button">Show me the shapes</button>
+      </div>
+
+      <nav class="bar" aria-label="Theatre controls" hidden>
+        <div class="group" id="demoControls" hidden>
+          <button id="prevAct" type="button" aria-label="Previous act">‹</button>
+          <span id="actLabel" class="label"></span>
+          <button id="nextAct" type="button" aria-label="Next act">›</button>
+        </div>
+        <div class="group" id="mouseControls" role="radiogroup" aria-label="Puppet" hidden></div>
+        <div class="group">
+          <button id="guideButton" type="button" aria-haspopup="dialog">Shapes</button>
+          <button id="snapButton" type="button">Snapshot</button>
+          <button id="recordButton" type="button" aria-pressed="false">Record</button>
+          <button id="soundButton" type="button" aria-pressed="true">Sound on</button>
+          <button id="moreButton" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="morePanel">
+            More
+          </button>
+          <button id="stopButton" type="button">Leave</button>
+        </div>
+      </nav>
+
+      <div id="morePanel" class="panel more" hidden>
+        <label><input id="skeletonToggle" type="checkbox" /> Show the tracked joints</label>
+        <label><input id="previewToggle" type="checkbox" /> Show the camera picture</label>
+        <label><input id="motionToggle" type="checkbox" /> Calm mode (no flicker or dust)</label>
+        <button id="helpButton" type="button">Help and keys</button>
+        <button id="diagButton" type="button">Diagnostics</button>
+      </div>
+
+      <dialog id="guide" class="dialog" aria-labelledby="guideTitle">
+        <h2 id="guideTitle">The five shadows</h2>
+        <p class="dialog-lede">Hold your hand between the camera and you, like between a lamp and a wall.</p>
+        <ul id="guideList" class="guide-list"></ul>
+        <form method="dialog"><button class="primary" type="submit">Got it</button></form>
+      </dialog>
+
+      <dialog id="help" class="dialog" aria-labelledby="helpTitle">
+        <h2 id="helpTitle">Help</h2>
+        <ul class="tips">
+          <li>Light on your hands and a plain background help the tracking most.</li>
+          <li>Hold a shape still for a moment: the puppet appears when the shape is clear.</li>
+          <li>Move closer to the camera for a bigger, softer shadow, as if nearer the lantern.</li>
+          <li>Each hand can make its own animal. Bring both together, thumbs crossed, for the bird.</li>
+        </ul>
+        <table class="keys">
+          <tbody>
+            <tr>
+              <th scope="row"><kbd>1</kbd>–<kbd>5</kbd></th>
+              <td>Choose a puppet (mouse mode)</td>
+            </tr>
+            <tr>
+              <th scope="row"><kbd>Space</kbd> or click</th>
+              <td>Open the mouth, flap the wings (mouse mode)</td>
+            </tr>
+            <tr>
+              <th scope="row">Scroll</th>
+              <td>Make the puppet bigger or smaller (mouse mode)</td>
+            </tr>
+            <tr>
+              <th scope="row"><kbd>P</kbd></th>
+              <td>Take a snapshot</td>
+            </tr>
+            <tr>
+              <th scope="row"><kbd>R</kbd></th>
+              <td>Start or stop recording</td>
+            </tr>
+            <tr>
+              <th scope="row"><kbd>M</kbd></th>
+              <td>Sound on or off</td>
+            </tr>
+            <tr>
+              <th scope="row"><kbd>J</kbd></th>
+              <td>Show the tracked joints</td>
+            </tr>
+            <tr>
+              <th scope="row"><kbd>?</kbd> · <kbd>`</kbd> · <kbd>Esc</kbd></th>
+              <td>Help · diagnostics · close</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="dialog-lede">
+          Umbra never uploads anything: the camera picture is read in this page by an on-device model, and the page's
+          security policy blocks every outside connection.
+        </p>
+        <form method="dialog"><button class="primary" type="submit">Close</button></form>
+      </dialog>
+
+      <aside id="diagnostics" class="panel diag" aria-label="Diagnostics" hidden>
+        <pre id="diagText"></pre>
+      </aside>
+
+      <div id="toast" class="toast" role="status" hidden></div>
+      <p id="announce" class="visually-hidden" aria-live="polite"></p>
+    </main>
+  </body>
+</html>
